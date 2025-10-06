@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0ea5e9">
+>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AGENTE PENITENCIÁRIO - GABRIEL LUCENA</title>
@@ -11,7 +13,12 @@
   --accent:#22d3ee;
   --text:#e2e8f0;
   --muted:#94a3b8;
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
 }
+</script>
+
 body {
   font-family:'Inter',sans-serif;
   background:var(--bg);
@@ -277,3 +284,4 @@ window.addEventListener('beforeinstallprompt', (e)=>{
 </div>
 </body>
 </html>
+
