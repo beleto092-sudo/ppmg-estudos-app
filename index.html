@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AGENTE PENITENCIÁRIO - GABRIEL LUCENA</title>
+<style>
+:root {
+  --bg:#0f172a;
+  --card:#1e293b;
+  --accent:#22d3ee;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+}
+body {
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  margin:0;
+  padding:0;
+}
+header {
+  background:linear-gradient(90deg,#0ea5e9,#0ea5a4);
+  color:#fff;
+  text-align:center;
+  padding:1rem;
+  font-size:1.4rem;
+  font-weight:bold;
+}
+.container {
+  max-width:1000px;
+  margin:0 auto;
+  padding:20px;
+}
+.card {
+  background:var(--card);
+  border-radius:10px;
+  padding:20px;
+  margin-bottom:20px;
+  box-shadow:0 0 10px rgba(0,0,0,.3);
+}
+.clock {
+  font-size:1.5rem;
+  font-weight:bold;
+  text-align:center;
+}
+h2 {
+  color:var(--accent);
+  margin-top:0;
+}
+.checklist li {
+  list-style:none;
+  margin:5px 0;
+  display:flex;
+  align-items:center;
+}
+.checklist input[type="checkbox"] {
+  margin-right:10px;
+}
+button {
+  background:var(--accent);
+  border:none;
+  padding:10px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  color:#0f172a;
+  font-weight:bold;
+}
+img.card-img {
+  width:100%;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+<header>AGENTE PENITENCIÁRIO - GABRIEL LUCENA</header>
+<div class="container">
+<div class="card">
+  <div class="clock" id="clock">--:--:--</div>
+  <p style="text-align:center;color:var(--muted)">Relógio em tempo real</p>
+</div>
+
+<div class="card">
+  <h2>Plano de Estudos até 25/01/2026</h2>
+  <img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/8/86/SEJUSP_MG_logo.png" alt="SEJUSP">
+  <p>Seu cronograma é adaptado automaticamente à escala 12x36, considerando hoje como base.</p>
+  <div id="studyPlan"></div>
+</div>
+
+<script>
+function updateClock(){
+  const now=new Date();
+  const time=now.toLocaleTimeString('pt-BR',{hour12:false});
+  document.getElementById('clock').textContent=time;
+}
+setInterval(updateClock,1000);
+updateClock();
+
+function isFolga(date){
+  const start=new Date('2025-10-06'); // Segunda 06/10/2025 = folga
+  const diffDays=Math.floor((date-start)/(1000*60*60*24));
+  return diffDays%2===0;
+}
+
+const studyDiv=document.getElementById('studyPlan');
+const subjects=[
+  'Língua Portuguesa',
+  'Informática Básica',
+  'Noções de Direito',
+  'Direitos Humanos',
+  'Legislação Especial',
+  'Raciocínio Lógico'
+];
+const startDate=new Date('2025-10-06');
+const endDate=new Date('2026-01-25');
+
+let html='<table style="width:100%;border-collapse:collapse;color:#e2e8f0">';
+html+='<tr style="background:#1e3a8a;color:#fff"><th>Data</th><th>Dia</th><th>Tipo</th><th>Atividade</th></tr>';
+let day=new Date(startDate);
+let index=0;
+while(day<=endDate){
+  const tipo=isFolga(day)?'Folga':'Serviço';
+  const atividade=isFolga(day)?`Estudo: ${subjects[index%subjects.length]}`:'Revisão leve e treino físico';
+  html+=`<tr style="background:${isFolga(day)?'#0f172a':'#1e293b'}"><td>${day.toLocaleDateString('pt-BR')}</td><td>${day.toLocaleDateString('pt-BR',{weekday:'long'})}</td><td>${tipo}</td><td>${atividade}</td></tr>`;
+  day.setDate(day.getDate()+1);
+  if(isFolga(day))index++;
+}
+html+='</table>';
+studyDiv.innerHTML=html;
+</script>
+<div class="card">
+  <h2>Treinamento Físico - TAF SEJUSP</h2>
+  <img class="card-img" src="https://upload.wikimedia.org/wikipedia/commons/9/93/Policial_penal_Brasil.png" alt="Policial Penal">
+  <p>Valores base do TAF SEJUSP:</p>
+  <ul>
+    <li>Corrida: 2.400m em 12 minutos</li>
+    <li>Flexões: 20 repetições</li>
+    <li>Abdominais: 35 repetições</li>
+    <li>Barra fixa: 4 repetições</li>
+  </ul>
+
+  <h3 style="color:#22d3ee;">Atualize seu desempenho:</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+    <div><label>Corrida (m):</label><input id="inputCorrida" type="number" min="0" style="width:100%;padding:6px;border-radius:6px;border:none;"></div>
+    <div><label>Flexões:</label><input id="inputFlexao" type="number" min="0" style="width:100%;padding:6px;border-radius:6px;border:none;"></div>
+    <div><label>Abdominais:</label><input id="inputAbdominal" type="number" min="0" style="width:100%;padding:6px;border-radius:6px;border:none;"></div>
+    <div><label>Barra Fixa:</label><input id="inputBarra" type="number" min="0" style="width:100%;padding:6px;border-radius:6px;border:none;"></div>
+  </div>
+  <br>
+  <button id="btnAtualizar">Atualizar Desempenho</button>
+  <canvas id="tafChart" height="180"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx=document.getElementById('tafChart');
+let dados=JSON.parse(localStorage.getItem('tafDados'))||{corrida:2400,flexao:20,abdominal:35,barra:4};
+document.getElementById('inputCorrida').value=dados.corrida;
+document.getElementById('inputFlexao').value=dados.flexao;
+document.getElementById('inputAbdominal').value=dados.abdominal;
+document.getElementById('inputBarra').value=dados.barra;
+
+const tafChart=new Chart(ctx,{
+  type:'bar',
+  data:{
+    labels:['Corrida (m)','Flexão','Abdominal','Barra'],
+    datasets:[{
+      label:'Seu Desempenho Atual',
+      data:[dados.corrida,dados.flexao,dados.abdominal,dados.barra],
+      backgroundColor:['#0ea5e9','#14b8a6','#22d3ee','#06b6d4']
+    }]
+  },
+  options:{
+    scales:{
+      y:{beginAtZero:true,ticks:{color:'#e2e8f0'},grid:{color:'#1e293b'}},
+      x:{ticks:{color:'#e2e8f0'},grid:{color:'#1e293b'}}
+    },
+    plugins:{legend:{labels:{color:'#e2e8f0'}}}
+  }
+});
+
+document.getElementById('btnAtualizar').addEventListener('click',()=>{
+  const novos={
+    corrida:Number(document.getElementById('inputCorrida').value),
+    flexao:Number(document.getElementById('inputFlexao').value),
+    abdominal:Number(document.getElementById('inputAbdominal').value),
+    barra:Number(document.getElementById('inputBarra').value)
+  };
+  localStorage.setItem('tafDados',JSON.stringify(novos));
+  tafChart.data.datasets[0].data=[novos.corrida,novos.flexao,novos.abdominal,novos.barra];
+  tafChart.update();
+});
+</script>
+<div class="card">
+  <h2>Notificações e App Instalável</h2>
+  <p>Permita notificações para receber lembretes de estudo e treino físico.</p>
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:300px;">
+    <label>Horário de Estudo:</label>
+    <input id="studyTime" type="time" value="09:00" style="padding:6px;border:none;border-radius:6px;">
+    <label>Horário de Treino:</label>
+    <input id="trainTime" type="time" value="18:00" style="padding:6px;border:none;border-radius:6px;">
+    <button id="saveNotifs">Salvar Notificações</button>
+  </div>
+</div>
+
+<script>
+async function requestPermission(){
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){alert('Ative as notificações para receber lembretes!');}
+}
+
+function scheduleNotification(time,text){
+  const now=new Date();
+  const target=new Date();
+  target.setHours(time.split(':')[0]);
+  target.setMinutes(time.split(':')[1]);
+  target.setSeconds(0);
+  if(target<now){target.setDate(target.getDate()+1);}
+  const delay=target-now;
+  setTimeout(()=>{
+    new Notification(text);
+    scheduleNotification(time,text);
+  },delay);
+}
+
+document.getElementById('saveNotifs').addEventListener('click',()=>{
+  const study=document.getElementById('studyTime').value;
+  const train=document.getElementById('trainTime').value;
+  localStorage.setItem('studyTime',study);
+  localStorage.setItem('trainTime',train);
+  requestPermission().then(()=>{
+    scheduleNotification(study,'Hora de estudar para o concurso SEJUSP!');
+    scheduleNotification(train,'Hora do treino físico - foco no TAF!');
+    alert('Notificações configuradas com sucesso!');
+  });
+});
+
+window.addEventListener('load',()=>{
+  const s=localStorage.getItem('studyTime');
+  const t=localStorage.getItem('trainTime');
+  if(s)document.getElementById('studyTime').value=s;
+  if(t)document.getElementById('trainTime').value=t;
+});
+</script>
+
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiR0wgLSBBZ2VudGUgUGVuaXRlbmNpYXJpbyIsInNob3J0X25hbWUiOiJHTCIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3BuZztiYXNlNjQsU0VSVkVSIElDT04gRE8gQVBQIn1dLCJzdGFydF9vdmVybGF5IjoiLi8iLCJkaXNwbGF5IjoiU3RhbmRhbG9uZSJ9">
+
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('data:application/javascript;base64,Ly8gc2VydmljZSB3b3JrZXIgcGxhY2Vob2xkZXI=');
+}
+</script>
+<footer style="text-align:center;color:var(--muted);padding:20px;">
+  <p>AGENTE PENITENCIÁRIO - GABRIEL LUCENA © 2025 | Treinamento SEJUSP</p>
+</footer>
+
+<script>
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  window.deferredPrompt = e;
+  const installBtn=document.createElement('button');
+  installBtn.textContent='Instalar Aplicativo GL';
+  installBtn.style.cssText='position:fixed;bottom:20px;right:20px;padding:10px 14px;border-radius:10px;background:#22d3ee;color:#0f172a;font-weight:bold;border:none;cursor:pointer;';
+  document.body.appendChild(installBtn);
+  installBtn.addEventListener('click', async()=>{
+    if(window.deferredPrompt){
+      window.deferredPrompt.prompt();
+      const { outcome } = await window.deferredPrompt.userChoice;
+      if(outcome==='accepted'){installBtn.remove();}
+      window.deferredPrompt = null;
+    }
+  });
+});
+</script>
+
+</div>
+</body>
+</html>
